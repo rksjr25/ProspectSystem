@@ -1,0 +1,880 @@
+body {
+    margin: 0;
+    background: #f4f6f8;
+    color: #172033;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* App layout */
+
+.app-shell {
+    display: grid;
+    min-height: 100vh;
+    grid-template-columns: 260px 1fr;
+}
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    border-right: 1px solid #d9e2ec;
+    background: #241773;
+    color: #ffffff;
+    padding: 24px 18px;
+    box-sizing: border-box;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.brand-mark {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 12px;
+    background: #9E7C0C;
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 900;
+}
+
+.sidebar-nav {
+    display: grid;
+    gap: 8px;
+}
+
+.sidebar-link {
+    display: block;
+    padding: 12px 14px;
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+            background 0.2s ease,
+            color 0.2s ease;
+}
+
+.sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.sidebar-link.active {
+    background: #ffffff;
+    color: #101828;
+}
+
+.main-content {
+    width: min(1100px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 48px 0;
+    box-sizing: border-box;
+}
+
+/* Shared page styles */
+
+.page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.page-header h1,
+.big-board-header h1 {
+    margin: 0;
+    color: #101828;
+    line-height: 1;
+    font-size: clamp(2.25rem, 5vw, 4rem);
+}
+
+.eyebrow {
+    margin: 0 0 8px;
+    color: #5c6f82;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.subtitle {
+    margin: 14px 0 0 3px;
+    max-width: 560px;
+    color: #667085;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.empty-state {
+    border: 1px dashed #b7c7d9;
+    border-radius: 18px;
+    background: #ffffff;
+    padding: 48px 24px;
+    text-align: center;
+}
+
+.empty-state h2 {
+    margin: 0;
+    color: #101828;
+}
+
+.empty-state p {
+    margin: 10px 0 0;
+    color: #667085;
+}
+
+.is-hidden {
+    display: none !important;
+}
+
+/* Buttons */
+
+.primary-action-button {
+    border: 0;
+    border-radius: 12px;
+    background: #2f80ed;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 800;
+    padding: 12px 16px;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+            background 0.2s ease,
+            transform 0.2s ease;
+}
+
+.primary-action-button:disabled {
+    background: #98a2b3;
+    cursor: not-allowed;
+    opacity: 0.7;
+    transform: none;
+}
+
+.primary-action-button:hover {
+    background: #175cd3;
+    transform: translateY(-1px);
+}
+
+.primary-action-button:disabled:hover {
+    background: #98a2b3;
+    transform: none;
+}
+
+.secondary-action-button,
+.danger-action-button {
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    background: #ffffff;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding: 8px 10px;
+    transition:
+            background 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease;
+}
+
+.secondary-action-button {
+    color: #344054;
+}
+
+.secondary-action-button:hover {
+    border-color: #2f80ed;
+    background: #eff6ff;
+    color: #175cd3;
+}
+
+.danger-action-button {
+    color: #b42318;
+}
+
+.danger-action-button:hover {
+    border-color: #fecdca;
+    background: #fef3f2;
+    color: #912018;
+}
+
+/* Prospects table page */
+
+.table-card {
+    overflow: hidden;
+    border: 1px solid #d9e2ec;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 12px 30px rgba(16, 24, 40, 0.08);
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.prospects-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+}
+
+.prospects-table th,
+.prospects-table td {
+    padding: 16px 18px;
+    border-bottom: 1px solid #eaecf0;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.prospects-table th {
+    background: #f9fafb;
+    color: #475467;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.prospects-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.prospects-table tbody tr:hover {
+    background: #f9fafb;
+}
+
+.table-grade {
+    display: inline-flex;
+    min-width: 52px;
+    justify-content: center;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #175cd3;
+    font-weight: 800;
+    padding: 6px 10px;
+}
+
+.actions-column {
+    width: 180px;
+}
+
+.table-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* Big Board page */
+
+.big-board-page {
+    width: 100%;
+}
+
+.big-board-header {
+    margin-bottom: 32px;
+}
+
+.prospect-grid {
+    display: grid;
+    gap: 20px;
+}
+
+.prospect-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #d9e2ec;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 12px 30px rgba(16, 24, 40, 0.08);
+    transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease,
+            transform 0.2s ease;
+}
+
+.prospect-card:hover {
+    border-color: #b7c7d9;
+    box-shadow: 0 16px 36px rgba(16, 24, 40, 0.12);
+    transform: translateY(-2px);
+}
+
+.prospect-card.expanded {
+    border-color: #2f80ed;
+}
+
+.prospect-rank {
+    position: absolute;
+    top: 19px;
+    left: 18px;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #175cd3;
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+
+.prospect-card-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 28px 28px 36px 82px;
+}
+
+.prospect-card h2 {
+    margin: 0;
+    color: #101828;
+    font-size: 1.45rem;
+}
+
+.prospect-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 0;
+    color: #667085;
+    font-size: 0.95rem;
+}
+
+.prospect-grade {
+    display: grid;
+    min-width: 92px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #101828;
+    color: #ffffff;
+    text-align: center;
+}
+
+.prospect-grade.grade-blue {
+    background: #175cd3;
+}
+
+.prospect-grade.grade-green {
+    background: #067647;
+}
+
+.prospect-grade.grade-yellow {
+    background: #eca117;
+}
+
+.prospect-grade.grade-orange {
+    background: #df710f;
+}
+
+.prospect-grade.grade-red {
+    background: #d92d20;
+}
+
+.table-grade.grade-blue {
+    color: #175cd3;
+}
+
+.table-grade.grade-green {
+    color: #067647;
+    background: #e9f9f2;
+}
+
+.table-grade.grade-yellow {
+    color: #eca117;
+    background: #f6eddc;
+}
+
+.table-grade.grade-orange {
+    color: #df710f;
+    background: #f6ece2;
+}
+
+.table-grade.grade-red {
+    color: #d92d20;
+    background: #fbe8e7;
+}
+
+.grade-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
+.grade-value {
+    margin-top: 2px;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.prospect-details {
+    padding: 0 28px 64px 82px;
+}
+
+.detail-section {
+    margin-top: 22px;
+}
+
+.detail-section h3 {
+    margin: 0 0 8px;
+    color: #344054;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.detail-section p {
+    margin: 0;
+    color: #475467;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+.detail-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.expand-button {
+    position: absolute;
+    right: 50%;
+    bottom: 14px;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid #d0d5dd;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #344054;
+    cursor: pointer;
+    transform: translateX(50%);
+    transition:
+            background 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease;
+}
+
+.expand-button:hover {
+    border-color: #2f80ed;
+    background: #eff6ff;
+    color: #175cd3;
+}
+
+.expand-icon {
+    display: inline-block;
+    font-size: 1.3rem;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+.expand-button.expanded .expand-icon {
+    transform: rotate(180deg);
+}
+
+/* Prospect form page */
+
+.prospect-form {
+    display: grid;
+    gap: 20px;
+}
+
+.form-card {
+    display: grid;
+    gap: 22px;
+    border: 1px solid #d9e2ec;
+    border-radius: 18px;
+    background: #ffffff;
+    padding: 28px;
+    box-shadow: 0 12px 30px rgba(16, 24, 40, 0.08);
+}
+
+.form-grid {
+    display: grid;
+    gap: 20px;
+}
+
+.form-grid.two-column {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.form-field {
+    display: grid;
+    gap: 8px;
+}
+
+.form-field label {
+    color: #344054;
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.form-input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d0d5dd;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #101828;
+    font: inherit;
+    padding: 12px 14px;
+    outline: none;
+    transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+}
+
+.form-input:focus {
+    border-color: #2f80ed;
+    box-shadow: 0 0 0 4px rgba(47, 128, 237, 0.14);
+}
+
+.form-select {
+    cursor: pointer;
+}
+
+.form-textarea {
+    resize: vertical;
+}
+
+.medium-textarea {
+    min-height: 120px;
+}
+
+.large-textarea {
+    min-height: 170px;
+}
+
+.short-field {
+    max-width: 220px;
+}
+
+.field-help {
+    margin: 0;
+    color: #667085;
+    font-size: 0.82rem;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.cancel-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d0d5dd;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #344054;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 800;
+    padding: 12px 16px;
+    text-decoration: none;
+    transition:
+            background 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease;
+}
+
+.cancel-button:hover {
+    border-color: #b7c7d9;
+    background: #f9fafb;
+    color: #101828;
+}
+
+.input-with-unit {
+    position: relative;
+}
+
+.form-input.with-unit {
+    padding-right: 70px;
+}
+
+.unit-label {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+    font-size: 0.9rem;
+    pointer-events: none;
+}
+
+/* Red Star */
+
+.prospect-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.red-star {
+    color: #d92d20;
+    font-size: 1.15rem;
+    line-height: 1;
+    text-shadow: 0 1px 2px rgba(217, 45, 32, 0.25);
+}
+
+/* Red Star form toggle */
+
+.grade-red-star-grid {
+    align-items: start;
+    grid-template-columns: 220px minmax(0, 1fr);
+}
+
+.red-star-field {
+    align-self: start;
+}
+
+.toggle-label {
+    color: #344054;
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.toggle-switch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    cursor: pointer;
+}
+
+.toggle-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.toggle-slider {
+    position: relative;
+    width: 65px;
+    height: 28px;
+    flex: 0 0 auto;
+    margin-right: 2px;
+    border-radius: 999px;
+    background: #d0d5dd;
+    transition:
+            background 0.2s ease,
+            box-shadow 0.2s ease;
+}
+
+.toggle-slider::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.2);
+    transition: transform 0.2s ease;
+}
+
+.toggle-input:checked + .toggle-slider {
+    background: #d92d20;
+}
+
+.toggle-input:checked + .toggle-slider::before {
+    transform: translateX(37px);
+}
+
+.toggle-input:focus + .toggle-slider {
+    box-shadow: 0 0 0 4px rgba(217, 45, 32, 0.16);
+}
+
+.toggle-text {
+    color: #475467;
+    font-size: 0.95rem;
+}
+
+/* Prospect filters */
+
+.prospect-controls {
+    display: grid;
+    align-items: end;
+    grid-template-columns: minmax(240px, 1fr) 180px auto;
+    gap: 14px;
+    margin-bottom: 24px;
+    border: 1px solid #d9e2ec;
+    border-radius: 18px;
+    background: #ffffff;
+    padding: 18px;
+    box-shadow: 0 8px 20px rgba(16, 24, 40, 0.06);
+}
+
+.search-field {
+    display: grid;
+    gap: 8px;
+}
+
+.search-field label {
+    color: #344054;
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+.filter-input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d0d5dd;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #101828;
+    font: inherit;
+    padding: 11px 13px;
+    outline: none;
+    transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+}
+
+.filter-input:focus {
+    border-color: #2f80ed;
+    box-shadow: 0 0 0 4px rgba(47, 128, 237, 0.14);
+}
+
+.red-star-filter-button {
+    min-height: 44px;
+    border: 1px solid #d0d5dd;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #344054;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 800;
+    padding: 11px 14px;
+    white-space: nowrap;
+    transition:
+            background 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease;
+}
+
+.red-star-filter-button:hover {
+    border-color: #d92d20;
+    background: #fef3f2;
+    color: #b42318;
+}
+
+.red-star-filter-button.active,
+.red-star-filter-button[aria-pressed="true"] {
+    border-color: #d92d20;
+    background: #d92d20;
+    color: #ffffff;
+}
+
+.filter-empty-message {
+    margin: -4px 0 20px;
+    border: 1px dashed #b7c7d9;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #667085;
+    padding: 18px;
+    text-align: center;
+}
+
+.table-prospect-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.action-link {
+    text-decoration: none;
+}
+
+.modal-open {
+    overflow: hidden;
+}
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: rgba(16, 24, 40, 0.58);
+    padding: 24px;
+}
+
+.modal-backdrop[hidden] {
+    display: none;
+}
+
+.confirmation-modal {
+    width: min(100%, 460px);
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 24px 80px rgba(16, 24, 40, 0.28);
+    overflow: hidden;
+}
+
+.modal-header {
+    padding: 22px 24px 0;
+}
+
+.modal-header h2 {
+    margin: 0;
+    color: #101828;
+    font-size: 1.25rem;
+}
+
+.modal-body {
+    padding: 14px 24px 24px;
+}
+
+.modal-body p {
+    margin: 0;
+    color: #475467;
+    line-height: 1.5;
+}
+
+.modal-prospect-name {
+    margin-top: 10px !important;
+    color: #101828 !important;
+    font-weight: 800;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid #eaecf0;
+    background: #f9fafb;
+    padding: 16px 24px;
+}
+
+.modal-actions .cancel-button,
+.modal-actions .confirm-delete-button {
+    min-width: 96px;
+    height: 42px;
+    box-sizing: border-box;
+}
+
+.confirm-delete-button {
+    background: #d92d20;
+    border-color: #d92d20;
+    color: #ffffff;
+}
+.confirm-delete-button:hover {
+    background: #b42318;
+    border-color: #b42318;
+    color: #ffffff;
+}

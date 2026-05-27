@@ -1,0 +1,378 @@
+<%= form_with scope: :prospect, url: @form_url, method: @form_method, local: true, class: "prospect-form", data: { prospect_form: true } do |form| %>
+  <section class="form-card">
+    <div class="form-grid two-column">
+      <div class="form-field">
+        <%= form.label :first_name, "First Name" %>
+        <%= form.text_field :first_name,
+                            value: @prospect.first_name,
+                            class: "form-input",
+                            placeholder: "Ed",
+                            required: true,
+                            data: { required_field: true } %>
+      </div>
+
+      <div class="form-field">
+        <%= form.label :last_name, "Last Name" %>
+        <%= form.text_field :last_name,
+                            value: @prospect.last_name,
+                            class: "form-input",
+                            placeholder: "Reed",
+                            required: true,
+                            data: { required_field: true } %>
+      </div>
+    </div>
+
+    <div class="form-grid two-column">
+      <div class="form-field">
+        <%= form.label :school, "School" %>
+        <%= form.text_field :school,
+                            value: @prospect.school,
+                            class: "form-input",
+                            placeholder: "Miami",
+                            required: true,
+                            data: { required_field: true } %>
+      </div>
+
+      <div class="form-field">
+        <%= form.label :position, "Position" %>
+        <%= form.select :position, options_for_select(@position_options, @prospect.position), {}, class: "form-input form-select" %>
+      </div>
+    </div>
+
+    <div class="form-grid two-column">
+      <div class="form-field">
+        <%= form.label :height, "Height" %>
+        <div class="input-with-unit">
+          <%= form.text_field :height,
+                              value: number_with_precision(@prospect.height, precision: 1),
+                              class: "form-input with-unit",
+                              placeholder: "71.0",
+                              inputmode: "decimal",
+                              autocomplete: "off",
+                              data: { height_input: true } %>
+
+          <span class="unit-label">inches</span>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <%= form.label :weight, "Weight" %>
+        <div class="input-with-unit">
+          <%= form.text_field :weight,
+                              value: number_with_precision(@prospect.weight, precision: 1),
+                              class: "form-input with-unit",
+                              placeholder: "210.0",
+                              inputmode: "decimal",
+                              autocomplete: "off",
+                              data: { weight_input: true } %>
+
+          <span class="unit-label">lbs</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-field">
+      <%= form.label :description, "Description" %>
+      <%= form.text_area :description, value: @prospect.description, class: "form-input form-textarea large-textarea", placeholder: "" %>
+    </div>
+
+    <div class="form-grid two-column">
+      <div class="form-field">
+        <%= form.label :strengths, "Strengths" %>
+        <%= form.text_area :strengths, value: @prospect.strengths, class: "form-input form-textarea medium-textarea", placeholder: "" %>
+      </div>
+
+      <div class="form-field">
+        <%= form.label :weaknesses, "Weaknesses" %>
+        <%= form.text_area :weaknesses, value: @prospect.weaknesses, class: "form-input form-textarea medium-textarea", placeholder: "" %>
+      </div>
+    </div>
+
+    <div class="form-grid grade-red-star-grid">
+      <div class="form-field short-field">
+        <%= form.label :grade, "Grade" %>
+        <%= form.text_field :grade,
+                            value: number_with_precision(@prospect.grade, precision: 1),
+                            class: "form-input",
+                            placeholder: "",
+                            inputmode: "decimal",
+                            autocomplete: "off",
+                            data: { grade_input: true } %>
+        <p class="field-help">Enter a number from 0.0 to 100.0.</p>
+      </div>
+
+      <div class="form-field red-star-field">
+        <span class="toggle-label">Red Star</span>
+
+        <label class="toggle-switch">
+          <%= form.check_box :red_star, checked: @prospect.red_star, class: "toggle-input" %>
+          <span class="toggle-slider" aria-hidden="true"></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <%= link_to "Cancel", prospects_path, class: "cancel-button" %>
+    <%= form.submit "Save", class: "primary-action-button", disabled: true, data: { submit_button: true } %>
+  </div>
+<% end %>
+
+<script>
+    function initializeProspectFormValidation() {
+        const form = document.querySelector("[data-prospect-form]");
+
+        if (!form || form.dataset.formValidationInitialized === "true") {
+            return;
+        }
+
+        form.dataset.formValidationInitialized = "true";
+
+        const requiredFields = form.querySelectorAll("[data-required-field]");
+        const gradeInput = form.querySelector("[data-grade-input]");
+        const heightInput = form.querySelector("[data-height-input]");
+        const weightInput = form.querySelector("[data-weight-input]");
+        const submitButton = form.querySelector("[data-submit-button]");
+
+        const isValidGradeValue = (value) => {
+            if (value === "") {
+                return true;
+            }
+
+            if (!/^\d{0,3}(\.\d?)?$/.test(value)) {
+                return false;
+            }
+
+            const numericValue = Number(value);
+
+            if (Number.isNaN(numericValue)) {
+                return false;
+            }
+
+            if (numericValue < 0 || numericValue > 100) {
+                return false;
+            }
+
+            if (value.startsWith("100") && !/^100(\.0?)?$/.test(value)) {
+                return false;
+            }
+
+            return true;
+        };
+
+        const isValidHeightValue = (value) => {
+            if (value === "") {
+                return true;
+            }
+
+            if (!/^\d{0,2}(\.\d?)?$/.test(value)) {
+                return false;
+            }
+
+            const numericValue = Number(value);
+
+            if (Number.isNaN(numericValue)) {
+                return false;
+            }
+
+            return true;
+        };
+
+        const isValidWeightValue = (value) => {
+            if (value === "") {
+                return true;
+            }
+
+            if (!/^\d{0,3}(\.\d?)?$/.test(value)) {
+                return false;
+            }
+
+            const numericValue = Number(value);
+
+            if (Number.isNaN(numericValue)) {
+                return false;
+            }
+
+            return true;
+        };
+
+
+        const updateSubmitState = () => {
+            const requiredFieldsAreFilled = Array.from(requiredFields).every((field) => {
+                return field.value.trim() !== "";
+            });
+
+            submitButton.disabled = !requiredFieldsAreFilled;
+        };
+
+        requiredFields.forEach((field) => {
+            field.addEventListener("input", updateSubmitState);
+        });
+
+        if (gradeInput) {
+            gradeInput.addEventListener("beforeinput", (event) => {
+                if (event.inputType.startsWith("delete")) {
+                    return;
+                }
+
+                const nextValue =
+                    gradeInput.value.slice(0, gradeInput.selectionStart) +
+                    (event.data || "") +
+                    gradeInput.value.slice(gradeInput.selectionEnd);
+
+                if (!isValidGradeValue(nextValue)) {
+                    event.preventDefault();
+                }
+            });
+
+            gradeInput.addEventListener("paste", (event) => {
+                event.preventDefault();
+
+                const pastedValue = event.clipboardData.getData("text").trim();
+                const nextValue =
+                    gradeInput.value.slice(0, gradeInput.selectionStart) +
+                    pastedValue +
+                    gradeInput.value.slice(gradeInput.selectionEnd);
+
+                if (isValidGradeValue(nextValue)) {
+                    gradeInput.value = nextValue;
+                    gradeInput.dispatchEvent(new Event("input", { bubbles: true }));
+                }
+            });
+
+            gradeInput.addEventListener("input", () => {
+                if (!isValidGradeValue(gradeInput.value)) {
+                    gradeInput.value = gradeInput.value.slice(0, -1);
+                }
+            });
+
+            gradeInput.addEventListener("blur", () => {
+                if (gradeInput.value === "") {
+                    return;
+                }
+
+                const numericValue = Number(gradeInput.value);
+
+                if (Number.isNaN(numericValue)) {
+                    gradeInput.value = "";
+                    return;
+                }
+
+                const clampedValue = Math.min(Math.max(numericValue, 0), 100);
+
+                gradeInput.value = clampedValue.toFixed(1);
+            });
+        }
+
+        if (heightInput) {
+            heightInput.addEventListener("beforeinput", (event) => {
+                if (event.inputType.startsWith("delete")) {
+                    return;
+                }
+
+                const nextValue =
+                  heightInput.value.slice(0, heightInput.selectionStart) +
+                  (event.data || "") +
+                  heightInput.value.slice(heightInput.selectionEnd);
+
+                if (!isValidHeightValue(nextValue)) {
+                    event.preventDefault();
+                }
+            });
+
+            heightInput.addEventListener("paste", (event) => {
+                event.preventDefault();
+
+                const pastedValue = event.clipboardData.getData("text").trim();
+                const nextValue =
+                  heightInput.value.slice(0, heightInput.selectionStart) +
+                  pastedValue +
+                  heightInput.value.slice(heightInput.selectionEnd);
+
+                if (isValidHeightValue(nextValue)) {
+                    heightInput.value = nextValue;
+                    heightInput.dispatchEvent(new Event("input", { bubbles: true }));
+                }
+            });
+
+            heightInput.addEventListener("input", () => {
+                if (!isValidHeightValue(heightInput.value)) {
+                    heightInput.value = heightInput.value.slice(0, -1);
+                }
+            });
+
+            heightInput.addEventListener("blur", () => {
+                if (heightInput.value === "") {
+                    return;
+                }
+
+                const numericValue = Number(heightInput.value);
+
+                if (Number.isNaN(numericValue)) {
+                    heightInput.value = "";
+                    return;
+                }
+
+                heightInput.value = heightInput.value.toFixed(1);
+            });
+        }
+
+        if (weightInput) {
+            weightInput.addEventListener("beforeinput", (event) => {
+                if (event.inputType.startsWith("delete")) {
+                    return;
+                }
+
+                const nextValue =
+                  weightInput.value.slice(0, weightInput.selectionStart) +
+                  (event.data || "") +
+                  weightInput.value.slice(weightInput.selectionEnd);
+
+                if (!isValidWeightValue(nextValue)) {
+                    event.preventDefault();
+                }
+            });
+
+            weightInput.addEventListener("paste", (event) => {
+                event.preventDefault();
+
+                const pastedValue = event.clipboardData.getData("text").trim();
+                const nextValue =
+                  weightInput.value.slice(0, weightInput.selectionStart) +
+                  pastedValue +
+                  weightInput.value.slice(weightInput.selectionEnd);
+
+                if (isValidWeightValue(nextValue)) {
+                    weightInput.value = nextValue;
+                    weightInput.dispatchEvent(new Event("input", { bubbles: true }));
+                }
+            });
+
+            weightInput.addEventListener("input", () => {
+                if (!isValidWeightValue(weightInput.value)) {
+                    weightInput.value = weightInput.value.slice(0, -1);
+                }
+            });
+
+            weightInput.addEventListener("blur", () => {
+                if (weightInput.value === "") {
+                    return;
+                }
+
+                const numericValue = Number(weightInput.value);
+
+                if (Number.isNaN(numericValue)) {
+                    weightInput.value = "";
+                    return;
+                }
+
+                weightInput.value = weightInput.value.toFixed(1);
+            });
+        }
+
+        updateSubmitState();
+    }
+
+    document.addEventListener("DOMContentLoaded", initializeProspectFormValidation);
+    document.addEventListener("turbo:load", initializeProspectFormValidation);
+</script>

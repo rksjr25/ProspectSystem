@@ -1,0 +1,286 @@
+<div class="page-header">
+  <div>
+    <h1>Prospects</h1>
+    <p class="subtitle">Add and Edit Prospects</p>
+  </div>
+
+  <%= link_to "+ Add a Prospect", new_prospect_path, class: "primary-action-button" %>
+</div>
+
+<section class="prospect-controls" aria-label="Prospect table filters">
+  <div class="search-field">
+    <label for="prospects-name-search">Search Name</label>
+    <input
+      id="prospects-name-search"
+      class="filter-input"
+      type="search"
+      placeholder="Search by player name..."
+      data-prospect-search
+    >
+  </div>
+
+  <div class="search-field">
+    <label for="prospects-position-filter">Position</label>
+    <select id="prospects-position-filter" class="filter-input" data-position-filter>
+      <option value="">All Positions</option>
+      <option value="QB">QB</option>
+      <option value="RB">RB</option>
+      <option value="WR">WR</option>
+      <option value="TE">TE</option>
+      <option value="T">T</option>
+      <option value="G">G</option>
+      <option value="C">C</option>
+      <option value="IDL">IDL</option>
+      <option value="DE">DE</option>
+      <option value="LB">LB</option>
+      <option value="DB">DB</option>
+      <option value="S">S</option>
+      <option value="K">K</option>
+      <option value="P">P</option>
+    </select>
+  </div>
+
+  <button class="red-star-filter-button" type="button" data-red-star-filter aria-pressed="false">
+    Red Stars
+  </button>
+</section>
+
+<p class="filter-empty-message" data-empty-message hidden>
+  No prospects match the current filters.
+</p>
+
+<section class="table-card" data-filter-results-container>
+  <% if @prospects.any? %>
+    <div class="table-wrapper">
+      <table class="prospects-table">
+        <thead>
+        <tr>
+          <th scope="col">Full Name</th>
+          <th scope="col">School</th>
+          <th scope="col">Position</th>
+          <th scope="col">Grade</th>
+          <th scope="col" class="actions-column">Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <% @prospects.each do |prospect| %>
+          <tr
+            data-prospect-item
+            data-name="<%= prospect.full_name.downcase %>"
+            data-position="<%= prospect.position %>"
+            data-red-star="<%= prospect.red_star ? "true" : "false" %>"
+          >
+            <td>
+              <strong class="table-prospect-name">
+                <span><%= prospect.full_name %></span>
+
+                <% if prospect.red_star %>
+                  <span class="red-star" aria-label="Red Star Prospect" title="Red Star Prospect">★</span>
+                <% end %>
+              </strong>
+            </td>
+            <td><%= prospect.school %></td>
+            <td><%= prospect.position %></td>
+
+            <% grade_value = prospect.grade.to_f %>
+            <% grade_color_class =
+                 if grade_value >= 90
+                     "grade-blue"
+                 elsif grade_value >= 70
+                     "grade-green"
+                 elsif grade_value >= 50
+                     "grade-yellow"
+                 elsif grade_value >= 25
+                     "grade-orange"
+                 else
+                     "grade-red"
+                 end
+            %>
+
+            <td>
+                <span class="table-grade <%= grade_color_class %>">
+                  <%= prospect.grade %>
+                </span>
+            </td>
+            <td class="table-actions">
+              <%= link_to "Edit", edit_prospect_path(prospect.id), class: "secondary-action-button action-link" %>
+
+              <button
+                class="danger-action-button"
+                type="button"
+                data-delete-button
+                data-delete-url="<%= prospect_path(prospect.id) %>"
+                data-prospect-name="<%= prospect.full_name %>"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+        <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <section class="empty-state">
+      <h2>No prospects yet</h2>
+      <p>Once prospects are added to the application, they will appear here.</p>
+    </section>
+  <% end %>
+</section>
+
+<div class="modal-backdrop" data-delete-modal hidden>
+  <div class="confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-header">
+      <h2 id="delete-modal-title">Delete Prospect</h2>
+    </div>
+
+    <div class="modal-body">
+      <p>Are you sure you want to delete this prospect?</p>
+      <p class="modal-prospect-name" data-delete-prospect-name></p>
+    </div>
+
+    <div class="modal-actions">
+      <button class="cancel-button" type="button" data-delete-cancel>
+        Cancel
+      </button>
+
+      <%= form_with url: "#", method: :delete, local: true, data: { delete_form: true } do |form| %>
+        <%= form.submit "Confirm", class: "danger-action-button confirm-delete-button" %>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+    function initializeProspectTableFilters() {
+        const searchInput = document.querySelector("[data-prospect-search]");
+        const positionFilter = document.querySelector("[data-position-filter]");
+        const redStarFilter = document.querySelector("[data-red-star-filter]");
+        const emptyMessage = document.querySelector("[data-empty-message]");
+        const resultsContainer = document.querySelector("[data-filter-results-container]");
+        const prospectItems = document.querySelectorAll("[data-prospect-item]");
+
+        if (!searchInput || !positionFilter || !redStarFilter || prospectItems.length === 0) {
+            return;
+        }
+
+        if (searchInput.dataset.filtersInitialized === "true") {
+            return;
+        }
+
+        searchInput.dataset.filtersInitialized = "true";
+
+        const applyFilters = () => {
+            const searchValue = searchInput.value.trim().toLowerCase();
+            const positionValue = positionFilter.value;
+            const redStarsOnly = redStarFilter.getAttribute("aria-pressed") === "true";
+            let visibleCount = 0;
+
+            prospectItems.forEach((item) => {
+                const matchesName = item.dataset.name.includes(searchValue);
+                const matchesPosition = positionValue === "" || item.dataset.position === positionValue;
+                const matchesRedStar = !redStarsOnly || item.dataset.redStar === "true";
+                const shouldShow = matchesName && matchesPosition && matchesRedStar;
+
+                item.hidden = !shouldShow;
+
+                if (shouldShow) {
+                    visibleCount += 1;
+                }
+            });
+
+            const hasVisibleResults = visibleCount > 0;
+
+            if (emptyMessage) {
+                emptyMessage.hidden = hasVisibleResults;
+            }
+
+            if (resultsContainer) {
+                resultsContainer.hidden = !hasVisibleResults;
+                resultsContainer.classList.toggle("is-hidden", !hasVisibleResults);
+            }
+        };
+
+        searchInput.addEventListener("input", applyFilters);
+        positionFilter.addEventListener("change", applyFilters);
+
+        redStarFilter.addEventListener("click", () => {
+            const isPressed = redStarFilter.getAttribute("aria-pressed") === "true";
+
+            redStarFilter.setAttribute("aria-pressed", String(!isPressed));
+            redStarFilter.classList.toggle("active", !isPressed);
+
+            applyFilters();
+        });
+    }
+
+    function initializeDeleteModal() {
+        const modal = document.querySelector("[data-delete-modal]");
+        const deleteButtons = document.querySelectorAll("[data-delete-button]");
+        const cancelButton = document.querySelector("[data-delete-cancel]");
+        const deleteForm = document.querySelector("[data-delete-form]");
+        const prospectName = document.querySelector("[data-delete-prospect-name]");
+
+        if (!modal || !deleteForm || deleteButtons.length === 0) {
+            return;
+        }
+
+        if (modal.dataset.deleteModalInitialized === "true") {
+            return;
+        }
+
+        modal.dataset.deleteModalInitialized = "true";
+
+        const openModal = (button) => {
+            deleteForm.action = button.dataset.deleteUrl;
+
+            if (prospectName) {
+                prospectName.textContent = button.dataset.prospectName;
+            }
+
+            modal.hidden = false;
+            modal.classList.add("open");
+            document.body.classList.add("modal-open");
+        };
+
+        const closeModal = () => {
+            modal.hidden = true;
+            modal.classList.remove("open");
+            document.body.classList.remove("modal-open");
+            deleteForm.action = "#";
+
+            if (prospectName) {
+                prospectName.textContent = "";
+            }
+        };
+
+        deleteButtons.forEach((button) => {
+            button.addEventListener("click", () => openModal(button));
+        });
+
+        if (cancelButton) {
+            cancelButton.addEventListener("click", closeModal);
+        }
+
+        modal.addEventListener("click", (event) => {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !modal.hidden) {
+                closeModal();
+            }
+        });
+    }
+
+    function initializeProspectsPage() {
+        initializeProspectTableFilters();
+        initializeDeleteModal();
+    }
+
+    document.addEventListener("DOMContentLoaded", initializeProspectsPage);
+    document.addEventListener("turbo:load", initializeProspectsPage);
+</script>

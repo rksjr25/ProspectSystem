@@ -1,0 +1,230 @@
+<div class="big-board-page">
+  <header class="big-board-header">
+    <h1>Big Board</h1>
+    <p class="subtitle">Current Ravens Big Board Rankings</p>
+  </header>
+
+  <% if @prospects.any? %>
+    <section class="prospect-controls" aria-label="Big Board filters">
+      <div class="search-field">
+        <label for="big-board-name-search">Search Name</label>
+        <input
+          id="big-board-name-search"
+          class="filter-input"
+          type="search"
+          placeholder="Search by player name..."
+          data-prospect-search
+        >
+      </div>
+
+      <div class="search-field">
+        <label for="big-board-position-filter">Position</label>
+        <select id="big-board-position-filter" class="filter-input" data-position-filter>
+          <option value="">All Positions</option>
+          <option value="QB">QB</option>
+          <option value="RB">RB</option>
+          <option value="WR">WR</option>
+          <option value="TE">TE</option>
+          <option value="T">T</option>
+          <option value="G">G</option>
+          <option value="C">C</option>
+          <option value="IDL">IDL</option>
+          <option value="DE">DE</option>
+          <option value="LB">LB</option>
+          <option value="DB">DB</option>
+          <option value="S">S</option>
+          <option value="K">K</option>
+          <option value="P">P</option>
+        </select>
+      </div>
+
+      <button class="red-star-filter-button" type="button" data-red-star-filter aria-pressed="false">
+        Red Stars
+      </button>
+    </section>
+
+    <p class="filter-empty-message" data-empty-message hidden>
+      No prospects match the current filters.
+    </p>
+
+    <section class="prospect-grid" aria-label="Prospect Big Board">
+      <% @prospects.each_with_index do |prospect, index| %>
+        <article
+          class="prospect-card"
+          data-prospect-item
+          data-name="<%= prospect.full_name.downcase %>"
+          data-position="<%= prospect.position %>"
+          data-red-star="<%= prospect.red_star ? "true" : "false" %>"
+        >
+          <div class="prospect-rank">
+            #<%= index + 1 %>
+          </div>
+
+          <div class="prospect-card-main">
+            <div>
+              <h2 class="prospect-name">
+                <span><%= prospect.full_name %></span>
+
+                <% if prospect.red_star %>
+                  <span class="red-star" aria-label="Red Star Prospect" title="Red Star Prospect">★</span>
+                <% end %>
+              </h2>
+
+              <p class="prospect-meta">
+                <span><%= prospect.position %></span>
+                <span aria-hidden="true">•</span>
+                <span><%= prospect.school %></span>
+              </p>
+              <p class="prospect-meta">
+                <span><%= prospect.height %>''</span>
+                <span aria-hidden="true">•</span>
+                <span><%= prospect.weight %>lbs</span>
+              </p>
+            </div>
+
+            <% grade_value = prospect.grade.to_f %>
+            <% grade_color_class =
+                 if grade_value >= 90
+                   "grade-blue"
+                 elsif grade_value >= 70
+                   "grade-green"
+                 elsif grade_value >= 50
+                   "grade-yellow"
+                 elsif grade_value >= 25
+                   "grade-orange"
+                 else
+                   "grade-red"
+                 end
+            %>
+
+            <div class="prospect-grade <%= grade_color_class %>">
+              <span class="grade-label">Grade</span>
+              <span class="grade-value"><%= number_with_precision(prospect.grade, precision: 1) %></span>
+            </div>
+          </div>
+
+          <div class="prospect-details" hidden>
+            <div class="detail-section">
+              <h3>Description</h3>
+              <p><%= prospect.description %></p>
+            </div>
+
+            <div class="detail-columns">
+              <div class="detail-section">
+                <h3>Strengths</h3>
+                <p><%= prospect.strengths %></p>
+              </div>
+
+              <div class="detail-section">
+                <h3>Weaknesses</h3>
+                <p><%= prospect.weaknesses %></p>
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="expand-button"
+            type="button"
+            aria-label="Expand details for <%= prospect.full_name %>"
+            aria-expanded="false"
+          >
+            <span class="expand-icon">⌄</span>
+          </button>
+        </article>
+      <% end %>
+    </section>
+  <% else %>
+    <section class="empty-state">
+      <h2>No prospects yet</h2>
+      <p>Once prospects are added to the application, they will appear here.</p>
+    </section>
+  <% end %>
+</div>
+
+<script>
+    function initializeProspectCards() {
+        const buttons = document.querySelectorAll(".expand-button");
+
+        buttons.forEach((button) => {
+            if (button.dataset.expandInitialized === "true") {
+                return;
+            }
+
+            button.dataset.expandInitialized = "true";
+
+            button.addEventListener("click", () => {
+                const card = button.closest(".prospect-card");
+                const details = card.querySelector(".prospect-details");
+                const isExpanded = button.getAttribute("aria-expanded") === "true";
+
+                button.setAttribute("aria-expanded", String(!isExpanded));
+                details.hidden = isExpanded;
+
+                card.classList.toggle("expanded", !isExpanded);
+                button.classList.toggle("expanded", !isExpanded);
+            });
+        });
+    }
+
+    function initializeProspectFilters() {
+        const searchInput = document.querySelector("[data-prospect-search]");
+        const positionFilter = document.querySelector("[data-position-filter]");
+        const redStarFilter = document.querySelector("[data-red-star-filter]");
+        const emptyMessage = document.querySelector("[data-empty-message]");
+        const prospectItems = document.querySelectorAll("[data-prospect-item]");
+
+        if (!searchInput || !positionFilter || !redStarFilter || prospectItems.length === 0) {
+            return;
+        }
+
+        if (searchInput.dataset.filtersInitialized === "true") {
+            return;
+        }
+
+        searchInput.dataset.filtersInitialized = "true";
+
+        const applyFilters = () => {
+            const searchValue = searchInput.value.trim().toLowerCase();
+            const positionValue = positionFilter.value;
+            const redStarsOnly = redStarFilter.getAttribute("aria-pressed") === "true";
+            let visibleCount = 0;
+
+            prospectItems.forEach((item) => {
+                const matchesName = item.dataset.name.includes(searchValue);
+                const matchesPosition = positionValue === "" || item.dataset.position === positionValue;
+                const matchesRedStar = !redStarsOnly || item.dataset.redStar === "true";
+                const shouldShow = matchesName && matchesPosition && matchesRedStar;
+
+                item.hidden = !shouldShow;
+
+                if (shouldShow) {
+                    visibleCount += 1;
+                }
+            });
+
+            if (emptyMessage) {
+                emptyMessage.hidden = visibleCount > 0;
+            }
+        };
+
+        searchInput.addEventListener("input", applyFilters);
+        positionFilter.addEventListener("change", applyFilters);
+
+        redStarFilter.addEventListener("click", () => {
+            const isPressed = redStarFilter.getAttribute("aria-pressed") === "true";
+
+            redStarFilter.setAttribute("aria-pressed", String(!isPressed));
+            redStarFilter.classList.toggle("active", !isPressed);
+
+            applyFilters();
+        });
+    }
+
+    function initializeBigBoardPage() {
+        initializeProspectCards();
+        initializeProspectFilters();
+    }
+
+    document.addEventListener("DOMContentLoaded", initializeBigBoardPage);
+    document.addEventListener("turbo:load", initializeBigBoardPage);
+</script>
