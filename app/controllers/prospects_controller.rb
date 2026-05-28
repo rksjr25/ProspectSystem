@@ -3,6 +3,36 @@ class ProspectsController < ApplicationController
 
   def index
     @prospects = ProspectStore.ranked
+
+    if params[:search].present?
+      search = params[:search].downcase
+
+      @prospects = @prospects.select do |prospect|
+        prospect.full_name.downcase.include?(search)
+      end
+    end
+
+    if params[:position].present?
+      @prospects = @prospects.select do |prospect|
+        prospect.position == params[:position]
+      end
+    end
+
+    if params[:red_star] == "true"
+      @prospects = @prospects.select(&:red_star)
+    end
+
+    respond_to do |format|
+      format.html
+
+      format.csv do
+        send_data(
+          ProspectStore.to_csv(@prospects),
+          filename: "prospects-#{Date.today}.csv",
+          type: "text/csv"
+        )
+      end
+    end
   end
 
   def new

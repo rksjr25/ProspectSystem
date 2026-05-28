@@ -4,7 +4,16 @@
     <p class="subtitle">Add and Edit Prospects</p>
   </div>
 
-  <%= link_to "+ Add a Prospect", new_prospect_path, class: "primary-action-button" %>
+  <div class="header-actions">
+    <%= link_to "Export to CSV",
+                prospects_path(format: :csv),
+                class: "export-button",
+                data: { export_csv: true } %>
+
+    <%= link_to "+ Add a Prospect",
+                new_prospect_path,
+                class: "primary-action-button" %>
+  </div>
 </div>
 
 <section class="prospect-controls" aria-label="Prospect table filters">
@@ -160,6 +169,7 @@
         const emptyMessage = document.querySelector("[data-empty-message]");
         const resultsContainer = document.querySelector("[data-filter-results-container]");
         const prospectItems = document.querySelectorAll("[data-prospect-item]");
+        const exportButton = document.querySelector("[data-export-csv]");
 
         if (!searchInput || !positionFilter || !redStarFilter || prospectItems.length === 0) {
             return;
@@ -189,6 +199,24 @@
                     visibleCount += 1;
                 }
             });
+
+            if (exportButton) {
+                const params = new URLSearchParams();
+
+                if (searchValue.length > 0) {
+                    params.set("search", searchValue);
+                }
+
+                if (positionValue.length > 0) {
+                    params.set("position", positionValue);
+                }
+
+                if (redStarsOnly) {
+                    params.set("red_star", "true");
+                }
+
+                exportButton.href = `/prospects.csv?${params.toString()}`;
+            }
 
             const hasVisibleResults = visibleCount > 0;
 
@@ -221,6 +249,7 @@
         const cancelButton = document.querySelector("[data-delete-cancel]");
         const deleteForm = document.querySelector("[data-delete-form]");
         const prospectName = document.querySelector("[data-delete-prospect-name]");
+        const exportButton = document.querySelector("[data-export-csv]");
 
         if (!modal || !deleteForm || deleteButtons.length === 0) {
             return;

@@ -1,3 +1,5 @@
+require "csv"
+
 class ProspectStore
   @prospects = [
     Prospect.new(
@@ -313,6 +315,46 @@ class ProspectStore
       return unless prospect
 
       @prospects.delete(prospect)
+    end
+
+    def to_csv(prospects)
+      headers = [
+        "Big Board Rank",
+        "First Name",
+        "Last Name",
+        "Full Name",
+        "School",
+        "Position",
+        "Height",
+        "Weight",
+        "Description",
+        "Strengths",
+        "Weaknesses",
+        "Grade",
+        "Red Star"
+      ]
+
+      CSV.generate(headers: true) do |csv|
+        csv << headers
+
+        prospects.each do |prospect|
+          csv << [
+            prospect.id,
+            prospect.first_name,
+            prospect.last_name,
+            prospect.full_name,
+            prospect.school,
+            prospect.position,
+            prospect.height,
+            prospect.weight,
+            prospect.description,
+            prospect.strengths,
+            prospect.weaknesses,
+            prospect.grade,
+            prospect.red_star
+          ]
+        end
+      end
     end
 
     private
