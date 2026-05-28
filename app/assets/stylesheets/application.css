@@ -263,6 +263,26 @@ body {
     padding: 6px 10px;
 }
 
+.table-grade.grade-green {
+    color: #067647;
+    background: #e9f9f2;
+}
+
+.table-grade.grade-yellow {
+    color: #eca117;
+    background: #f6eddc;
+}
+
+.table-grade.grade-orange {
+    color: #df710f;
+    background: #f6ece2;
+}
+
+.table-grade.grade-red {
+    color: #d92d20;
+    background: #fbe8e7;
+}
+
 .actions-column {
     width: 180px;
 }
@@ -376,30 +396,6 @@ body {
 
 .prospect-grade.grade-red {
     background: #d92d20;
-}
-
-.table-grade.grade-blue {
-    color: #175cd3;
-}
-
-.table-grade.grade-green {
-    color: #067647;
-    background: #e9f9f2;
-}
-
-.table-grade.grade-yellow {
-    color: #eca117;
-    background: #f6eddc;
-}
-
-.table-grade.grade-orange {
-    color: #df710f;
-    background: #f6ece2;
-}
-
-.table-grade.grade-red {
-    color: #d92d20;
-    background: #fbe8e7;
 }
 
 .grade-label {
@@ -615,6 +611,30 @@ body {
     pointer-events: none;
 }
 
+.submit-tooltip-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.submit-tooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    right: 0;
+    background: #fff;
+    color: #000;
+    border-color:#000;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.hidden {
+    display: none;
+}
+
 /* Red Star */
 
 .prospect-name {
@@ -795,6 +815,8 @@ body {
     align-items: center;
     gap: 8px;
 }
+
+/* Prospect Page Actions */
 
 .action-link {
     text-decoration: none;

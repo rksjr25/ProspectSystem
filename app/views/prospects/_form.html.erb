@@ -114,7 +114,15 @@
 
   <div class="form-actions">
     <%= link_to "Cancel", prospects_path, class: "cancel-button" %>
-    <%= form.submit "Save", class: "primary-action-button", disabled: true, data: { submit_button: true } %>
+
+    <div class="submit-tooltip-wrapper" data-submit-wrapper>
+      <%= form.submit "Save",
+                      class: "primary-action-button",
+                      disabled: true,
+                      data: { submit_button: true } %>
+
+      <div class="submit-tooltip hidden" data-submit-tooltip></div>
+    </div>
   </div>
 <% end %>
 
@@ -133,6 +141,8 @@
         const heightInput = form.querySelector("[data-height-input]");
         const weightInput = form.querySelector("[data-weight-input]");
         const submitButton = form.querySelector("[data-submit-button]");
+        const tooltip = form.querySelector("[data-submit-tooltip]");
+        const tooltipWrapper = form.querySelector("[data-submit-wrapper]");
 
         const isValidGradeValue = (value) => {
             if (value === "") {
@@ -197,17 +207,53 @@
         };
 
 
-        const updateSubmitState = () => {
-            const requiredFieldsAreFilled = Array.from(requiredFields).every((field) => {
-                return field.value.trim() !== "";
+        const getMissingFields = () => {
+            return Array.from(requiredFields).filter((field) => {
+                return field.value.trim() === "";
             });
+        };
 
-            submitButton.disabled = !requiredFieldsAreFilled;
+        const getFieldLabel = (field) => {
+            const label = form.querySelector(`label[for="${field.id}"]`);
+
+            if (label) {
+                return label.textContent.trim();
+            }
+
+            return field.name;
+        };
+
+        const updateSubmitState = () => {
+            const missingFields = getMissingFields();
+
+            submitButton.disabled = missingFields.length > 0;
+
+            if (tooltip) {
+                if (missingFields.length > 0) {
+                    tooltip.textContent =
+                      "Please complete these fields: " +
+                      missingFields.map(getFieldLabel).join(", ");
+                } else {
+                    tooltip.textContent = "";
+                }
+            }
         };
 
         requiredFields.forEach((field) => {
             field.addEventListener("input", updateSubmitState);
         });
+
+        if (tooltipWrapper && tooltip) {
+            tooltipWrapper.addEventListener("mouseenter", () => {
+                if (submitButton.disabled) {
+                    tooltip.classList.remove("hidden");
+                }
+            });
+
+            tooltipWrapper.addEventListener("mouseleave", () => {
+                tooltip.classList.add("hidden");
+            });
+        }
 
         if (gradeInput) {
             gradeInput.addEventListener("beforeinput", (event) => {
