@@ -289,16 +289,18 @@ body {
     width: 100%;
     min-width: 760px;
     border-collapse: collapse;
-    border-spacing: 0;
-    table-layout: fixed;
 }
 
 .prospects-table th,
 .prospects-table td {
     padding: 16px 18px;
-    border: none;
-    text-align: left;
+    text-align: center;
     vertical-align: middle;
+}
+
+.prospects-table tbody td {
+    border-bottom: 1px solid #eaecf0;
+    text-align: center;
 }
 
 .prospects-table th {
@@ -327,6 +329,10 @@ body {
 
 .prospects-table tbody tr:last-child::after {
     display: none;
+}
+
+.prospects-table tbody tr:last-child td {
+    border-bottom: none;
 }
 
 .prospects-table tbody tr:hover {
@@ -369,7 +375,6 @@ body {
 }
 
 .table-actions {
-    display: inline-flex;
     align-items: center;
     gap: 8px;
 }
@@ -834,8 +839,8 @@ body {
     background: #ffffff;
     color: #344054;
     cursor: pointer;
-    font-size: 0.9rem;
-    font-weight: 800;
+    font: inherit;
+    font-weight: 400;
     padding: 11px 14px;
     white-space: nowrap;
     transition:
